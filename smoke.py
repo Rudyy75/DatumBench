@@ -2,6 +2,8 @@
 import base64
 import io
 import json
+import os
+from pathlib import Path
 import secrets
 import sys
 
@@ -72,8 +74,13 @@ def serve():
             print(json.dumps(response), flush=True)
             continue
         response["result"] = result
+        if method == "tools/call":
+            with open("calls.jsonl", "a") as log:
+                print(json.dumps([request, response]), file=log)
         print(json.dumps(response), flush=True)
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 2:
+        os.chdir(Path(sys.argv[1]))
     serve()

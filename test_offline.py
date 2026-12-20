@@ -10,7 +10,7 @@ import ezdxf
 import pytest
 from PIL import Image, ImageColor
 
-from prepare import contours, prepare
+from prepare import contours, prepare, load_task
 
 
 def test_fluxpad(tmp_path):
@@ -43,6 +43,15 @@ def test_other_task(tmp_path):
     doc.saveas(ref)
     dest = tmp_path / "other"
     prepare(drawing, ref, dest)
+    public, private, tolerance = load_task(dest)
+    assert private == ref and tolerance == 0.05
+    assert "secret" not in str(public) and "reference" not in public
+    manifest = dest / "task.json"
+    data = json.loads(manifest.read_text())
+    data["public"]["turns"] = 0
+    manifest.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="budget"):
+        load_task(dest)
     assert [p.name for p in (dest / "public").iterdir()] == ["drawing.png"]
     with pytest.raises(ValueError, match="page"):
         prepare(drawing, ref, tmp_path / "bad", page=0)
