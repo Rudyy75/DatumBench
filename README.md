@@ -1,6 +1,22 @@
 # DatumBench
 
-Independent replication inspired by [TechDraw AI](https://techdrawai.com/blog/connect-gemini-4-argon-to-autocad). Synthetic transport verified. No model benchmark results.
+Independent replication inspired by [TechDraw AI](https://techdrawai.com/blog/connect-gemini-4-argon-to-autocad). Three Hydrogen High submissions completed under the [frozen ACP protocol](protocol-acp-v2.json). All three replayed successfully.
+
+## Did the square placement failure recur?
+
+Yes, in trial 2. The top row was 3.25 mm low and the bottom row was 2.25 mm low. Vertical pitch was 18 mm instead of 19 mm. This matches the vertical error TechDraw AI reported in two of three Hydrogen attempts. Our second trial also placed the left column 1 mm too far left, giving 20 mm horizontal pitch. The model reported aligning that column to the middle mounting holes. The observed offsets alone cannot establish why it chose the vertical positions.
+
+| Trial | Correct square centers | Track A | Strict reward | Maximum square center error (mm) | Turns | CAD operations | Renders | Reported tokens | Seconds |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 4/4 | Fail | 0 | 0 | 3 | 38 | 1 | 118,613 | 136.4 |
+| 2 | 0/4 | Fail | 0 | 3.400 | 5 | 72 | 2 | 362,634 | 273.8 |
+| 3 | 4/4 | Pass | 0 | 0 | 5 | 66 | 2 | 247,907 | 185.3 |
+
+All three matched the 70 × 49 mm envelope, origin, millimetre units, six holes and four 14 mm square sizes. All missed the recess, outer corner radii and rounded opening. These are underdimensioned on the sheet. The strict results alone cannot isolate a reasoning failure. There were no malformed replies, rejected operations or infrastructure exclusions in these three trials. The earlier MCP incident is separate.
+
+Track A passed 1/3 (33%, Wilson 95% interval 6–79%). Strict passed 0/3 (0%, 0–56%). Direct square placement was correct in 2/3 (67%, 21–94%). Track A counted trial 1's rounded opening as a fifth square candidate because its bounds were 14 × 14 mm. The frozen score stands. The separate placement diagnostic identifies axis-aligned square contours by their actual shape, then matches the four centers one-to-one by minimum total distance without shifting the submission. Across twelve squares, mean center error was 0.947 mm. This is a small pilot on one drawing with different inference settings from the publication.
+
+With the retained local trial directories, run `.venv/Scripts/python compare_pilot.py` to audit all three sessions, print the measurements and regenerate the overlay at `runs/hydrogen-acp-v2/comparison.png`. A useful held-out follow-up would vary the dimension datum while holding a fully dimensioned part fixed.
 
 ## Reproduction on Windows
 
@@ -13,7 +29,7 @@ Use Python 3.14.7 with uv. From [Fluxpad](https://github.com/sssata/fluxpad/tree
 
 Choose a fresh destination each time. Only drawing.png may enter an isolated model workspace. Page 1 at 300 dpi gives 3300 x 2550 RGB, SHA-256 37363d3184a0d96f0af24746c83317fd5359b0321da49c328a511d246ed9ae49. The private preview adds (45, 24.5) mm to reference geometry only. Approximate contours are for inspection.
 
-**Admission pending.** Main view matches the preview but leaves the recess, radii and rounded opening underdimensioned. The title block says inches despite the millimetre DXF. Keep assets local pending review of the proprietary notice alongside Fluxpad's GPLv3 LICENSE.md and PyMuPDF AGPL/commercial terms.
+**Replication only.** Main view matches the preview but leaves the recess, radii and rounded opening underdimensioned. The title block says inches despite the millimetre DXF. Report those ambiguities separately from both scores. Keep assets local pending review of the proprietary notice alongside Fluxpad's GPLv3 LICENSE.md and PyMuPDF AGPL/commercial terms.
 
 ## Synthetic transport
 
@@ -64,4 +80,39 @@ The local MCP subset in cad_stdio.py accepts a task directory and a new run path
 
     .venv/Scripts/python -m pytest -q test_episode.py -k mcp
 
-This scripted bridge does not verify an agy session or enforce OS isolation. Live quota checks, cross-run session isolation, enforced timeouts, provider integration and experiment freeze remain pending. The pilot drawing still requires review. Procedural expansion and benchmark collection remain on hold.
+## Original Hydrogen High pilot (MCP, closed)
+
+The first three-attempt protocol was frozen in runs/hydrogen-pilot/freeze.json. The launcher uses one fresh agy process, profile and conversation per attempt. Native MCP calls preserve CAD state inside that conversation. No conversation resume or automatic retry is attempted. Model response steps and CAD batches are counted separately. Step usage is summed and checked against final provider totals. The runner enforces a 360-second response deadline, 30-minute episode limit and 60 responses. The two-million-token check applies when usage arrives and cannot cap in-flight generation.
+
+The CLI runs in an empty directory with the terminal sandbox requested. File, URL and command permissions are denied and a hook restricts calls to datum/drawing and datum/cad. The staged server receives only the public task, raster and runtime code. The evaluator scores privately after the process exits. The CLI runs as the host user. This does not establish OS containment of the entire process. Runtime hook failures can fail open.
+
+Trial 1 used gemini-4-hydrogen-high via agy 1.6.1. The agent called drawing once and reported that it could not inspect the offloaded image. No CAD calls or DXF followed. Both tracks are ungraded. The earlier small synthetic images also produced offload messages, so the exact cause is unresolved. The CLI reported 23,111 tokens. Weekly and five-hour balances changed from 75.139% to 75.016% and 91.576% to 91.082% respectively. Trials 2 and 3 were withheld.
+
+These commands check the retained local evidence and the direct image message format. The second command sends only an ACP initialize request to the local CLI. No images are sent to a model.
+
+    .venv/Scripts/python audit_pilot.py runs/hydrogen-pilot/1
+    .venv/Scripts/python acp_probe.py runs/hydrogen-pilot/1/backend/drawing.png
+
+## Full-resolution synthetic ACP smoke test
+
+One separately approved agy 1.6.1 session used gemini-4-hydrogen-low with direct PNG blocks. The model correctly identified a 3300 × 2550 synthetic input (purple circle, 294358) and a 2400 × 1500 CAD render with a new visual challenge (black circle, blue marker, 214243). The harness drew the marker and code on the feedback PNG only. The saved millimetre DXF contains one circle. No agent tool calls were recorded and the temporary working directory remained empty. The application restricted tool access and requested terminal sandboxing. The host process still ran under the user's account.
+
+Recheck the recorded session locally without contacting a model.
+
+    .venv/Scripts/python acp_smoke.py --audit runs/acp-smoke-e2a178e25879
+
+This validates synthetic image transport only. It does not establish the provider's internal image resolution, technical drawing legibility or Hydrogen High performance.
+
+## Revised replication (ACP v2)
+
+The freeze covers three independent, sequential Hydrogen High trials. The original MCP incident stays separate. No pilot results will be pooled across protocols. The original sheet is retained for replication only. Report Track A and Track B independently, and discuss the ambiguous dimensions separately. Inspect trial 1 before continuing. Infrastructure errors stop collection without replacement.
+
+Recreate the frozen task once if tasks/fluxpad_offline is absent, then verify the freeze offline. This requires the matching agy executable on PATH for hashing but does not launch it.
+
+    .venv/Scripts/python prepare.py --drawing assets/fluxpad/302_PLATE.PDF --reference assets/fluxpad/302_PLATE.DXF --dest tasks/fluxpad_offline
+    .venv/Scripts/python acp_pilot.py
+    .venv/Scripts/python -m pytest -q
+
+The adapter uses one new isolated profile and ACP session per trial. It attaches the public drawing and requested renders as inline PNGs and accepts JSON actions. File, terminal, URL and MCP permissions are denied. The CAD environment, reference and both graders remain in the evaluator process. The terminal sandbox and application controls do not establish OS isolation for the entire CLI. Model and effort are verified from session configuration. Usage totals sum one provider usage record per prompt, including the provider's reported totalTokens without adding cached or thinking counters again.
+
+The live launcher requires separate approval and an explicit trial number. It never advances to another trial automatically. Evidence goes under runs/hydrogen-acp-v2. Once a trial exists, `acp_pilot.py --audit 1` checks its hashes, raw messages, attachments, actions, usage and independent CAD replay offline. Protocol drift, previous incomplete trials and session reuse block further collection. File hashes detect changes but are not signatures.

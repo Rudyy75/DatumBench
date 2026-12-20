@@ -50,7 +50,7 @@ def check_response(response, model, conversation, previous):
         return "missing_action"
 
 
-def record(task, run, agent, *, plate=False, seed=0, model="scripted"):
+def record(task, run, agent, *, plate=False, seed=0, model="scripted", offline=True):
     """The agent receives only public observations and returns structured actions."""
     run.mkdir(parents=True, exist_ok=False)
     env = Environment()
@@ -61,7 +61,7 @@ def record(task, run, agent, *, plate=False, seed=0, model="scripted"):
         (run / "drawing.png").write_bytes(obs["drawing"])
         (run / "prompt.txt").write_text(obs["prompt"], encoding="utf8")
         write(run / "manifest.json", dict(task_sha256=digest(task / "task.json"), seed=seed,
-              model=model, plate=plate, offline=True,
+              model=model, plate=plate, offline=offline,
               interface={k: v for k, v in obs.items() if k not in ("drawing", "prompt")}))
         session = None
         previous = dict.fromkeys(COUNTERS, 0)
@@ -152,7 +152,7 @@ def replay(task, run):
     with TemporaryDirectory() as folder:
         new = Path(folder) / "replay"
         rebuilt = record(task, new, lambda _: next(responses, None), plate=manifest["plate"],
-                         seed=manifest["seed"], model=manifest["model"])
+                         seed=manifest["seed"], model=manifest["model"], offline=manifest["offline"])
         if events(new) != original:
             raise ValueError("Transition mismatch")
         for key in ("status", "reward", "turns", "operations", "usage"):

@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 import sys
 
-from episode import COUNTERS, events, record
-
 TOOLS = [
     dict(name="drawing", description="Get the task and drawing once before editing.",
          inputSchema=dict(type="object", properties={}, additionalProperties=False)),
@@ -45,7 +43,10 @@ def feedback(key, obs, status):
     send(key, dict(content=[dict(type="text", text=text), *blocks]))
 
 
-def serve(task, run, plate=False):
+def serve(task, run, plate=False, public_only=False):
+    from environment import Environment
+    if not public_only:
+        from episode import COUNTERS, events, record
     pending = None
     delivered = False
 
@@ -75,9 +76,14 @@ def serve(task, run, plate=False):
                                serverInfo=dict(name="datumbench", version="1")))
             elif method == "tools/list":
                 send(key, dict(tools=TOOLS))
+            elif method == "ping":
+                send(key, {})
             elif method == "tools/call":
                 name = params.get("name")
                 args = params.get("arguments", {})
+                if public_only:
+                    with (run / "calls.jsonl").open("a", encoding="utf8") as log:
+                        print(json.dumps(request), file=log)
                 if name == "drawing" and args == {} and not delivered:
                     public = {k: v for k, v in obs.items() if k != "drawing"}
                     send(key, dict(content=[dict(type="text", text=json.dumps(public)), image(obs["drawing"])]))
@@ -85,6 +91,8 @@ def serve(task, run, plate=False):
                 elif (name == "cad" and delivered and isinstance(args, dict)
                       and args.keys() == {"actions"} and isinstance(args["actions"], list)):
                     pending = key
+                    if public_only:
+                        return args["actions"]
                     return dict(model="scripted", conversation_id=run.name, usage=dict.fromkeys(COUNTERS, 0),
                                 action=args["actions"])
                 else:
@@ -93,6 +101,38 @@ def serve(task, run, plate=False):
                 error(key, -32601)
         raise ConnectionError("Client disconnected")
 
+    if public_only:
+        from shutil import copyfile
+        env = Environment()
+        public = json.loads((task / "public.json").read_text(encoding="utf8"))
+        public["drawing"] = (task / "drawing.png").read_bytes()
+        if (run / "calls.jsonl").exists():
+            raise RuntimeError("Session already started")
+        try:
+            obs = env.start(public)
+            while True:
+                actions = agent(obs)
+                obs, _, done, truncated, _ = env.step(actions)
+                if env.path.exists():
+                    copyfile(env.path, run / ("submission.dxf" if done else "saved.dxf"))
+                for i, item in enumerate(obs["results"]):
+                    if "image" in item:
+                        (run / f"render-{len(env.history)}-{i}.png").write_bytes(item["image"])
+                with (run / "outputs.jsonl").open("a", encoding="utf8") as log:
+                    print(json.dumps(obs, default=lambda b: image(b)), file=log)
+                if done or truncated:
+                    feedback(pending, obs, "submitted" if done else "truncated")
+                    pending = None
+                    break
+        except ConnectionError:
+            return
+        finally:
+            env.close()
+        for line in sys.stdin:
+            request = json.loads(line)
+            if "id" in request:
+                error(request["id"], -32600)
+        return
     result = record(task, run, agent, plate=plate)
     if pending is not None and result["status"] in ("submitted", "truncated"):
         last = events(run)[-1]

@@ -8,8 +8,6 @@ import ezdxf
 from ezdxf.path import make_path
 from matplotlib.figure import Figure
 
-from prepare import load_task
-
 FIELDS = dict(line="start end", circle="center radius", arc="center radius start_angle end_angle",
               rectangle="lower upper", polyline="points", move="id delta", copy="id delta",
               erase="id", get="id")
@@ -81,8 +79,16 @@ class Environment:
             self.workspace = None
 
     def reset(self, task, seed=0):
+        from prepare import load_task
+        public, reference, tolerance = load_task(task)
+        obs = self.start(public)
+        self.reference, self.tolerance = reference, tolerance
+        return obs, {"seed": seed}
+
+    def start(self, public):
         self.close()
-        self.public, self.reference, self.tolerance = load_task(task)
+        self.public = public
+        self.reference = None
         self.workspace = TemporaryDirectory()
         self.path = Path(self.workspace.name) / "submission.dxf"
         self.turns = self.public["turns"]
@@ -93,7 +99,7 @@ class Environment:
         self.new_document()
         return {**deepcopy(self.public), "parameters": FIELDS.copy(),
                 "rules": "R2013 mm. Arcs counterclockwise in degrees. Polylines close automatically. "
-                         "create clears the document. save does not submit."}, {"seed": seed}
+                         "create clears the document. save does not submit."}
 
     def new_document(self):
         self.doc = ezdxf.new("R2013", units=4)
@@ -178,7 +184,7 @@ class Environment:
         self.history.append(deepcopy((action, results)))
         truncated = not self.done and (self.turns == 0 or self.remaining == 0)
         info = {}
-        if self.done:
+        if self.done and self.reference is not None:
             from grade import grade
             info = grade(self.reference, self.path, self.tolerance)
         return dict(results=results, turns_remaining=self.turns), float(info.get("pass", False)), self.done, truncated, info
