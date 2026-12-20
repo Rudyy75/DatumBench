@@ -33,8 +33,35 @@ The environment accepts JSON-shaped Python dictionaries with an action key. Over
 
 The strict prototype translates only the reference. It checks clean closed geometry, units, origin, size, outer and internal contour distances, one-to-one correspondence and bidirectional arc coverage. Curve flattening targets 0.0002 mm sagitta and endpoints are rounded to eight decimals. Discrete Hausdorff distances and polygonal buffers are approximations. Thresholds are inclusive with 1e-9 mm numerical slack. Opening precision and recall count full matches. An empty prediction has precision one only for an empty target. Empty targets have recall one. Invalid geometry gets zero. Private experimental progress is 1 for success, otherwise 0.5 times opening F1 plus 0.4 for an outer contour within tolerance. It has no training validation.
 
-The plate comparison uses relative positions, rounded sizes, strict thresholds and candidate bounds within 0.5 mm of nominal widths and heights. It requires parseable closed contours and approximates hole radius from width. It can disagree with the original checker on malformed or unconventional geometry.
+For holes, both graders use DXF centers and radii, including closed sets of arcs on one supporting circle. The strict check uses center distance plus absolute radius error, the maximum radial boundary displacement. Profile and cutout edges must stay inside each other's tolerance bands. Reported outer distance is a sampled estimate. Nearest-center displacement is measured from each expected opening to the nearest prediction of its class, omitting classes without predictions. It is null if there are no distances. Precision and recall use separate one-to-one matches.
 
-Synthetic regression matrix (test_grade.py), 24 cases. Strict accepted 5/5 valid and rejected 19/19 defective, with zero false accepts or rejects in this set. Comparison accepted 4/5 valid and rejected 15/19 defective. The five disagreements were the exact threshold, wrong opening size, missing rounded opening, units and translation. These are constructed tests, not evidence about model performance.
+The plate comparison uses relative positions, rounded sizes, independent strict center and radius thresholds and square candidate bounds within 0.5 mm of nominal width and height. It requires parseable closed contours. It can disagree with the published checker on malformed or unconventional geometry.
 
-Remaining work includes separate hole and cutout diagnostics, more adversarial tolerance tests, durable full-episode replay and infrastructure failure handling. The pilot drawing remains under review. No procedural expansion or benchmark collection is authorized.
+## Adversarial validation
+
+The 46 labeled cases in test_grade.py use the engineering rule as ground truth. They are deterministic mutations of one design, including an absent artifact. The matrix is a regression suite used while developing the grader. It does not estimate performance on unseen designs or model outputs.
+
+| Track | Valid accepted | Defects rejected | False accepts | False rejects |
+|---|---:|---:|---:|---:|
+| Strict | 12/12 | 34/34 | 0 | 0 |
+| Published comparison approximation | 8/12 | 28/34 | 6 | 4 |
+
+The four boundary disagreements come from the comparison track's exclusive 0.05 mm threshold. Six engineering defects passed comparison because its checks omit units, absolute translation, precise cutout size, a missing rounded opening, a chamfer replacing an arc and a wrong arc sweep. Separate tests cover malformed bytes, reconnected vertices, matching collisions, curved polylines and create/delete cycles.
+
+## Offline construction and replay
+
+After preparing a new task, run these commands from the repository root. Use a fresh run name on each construction. Omit --plate for other parts.
+
+    .venv/Scripts/python policy.py tasks/fluxpad_plate
+    .venv/Scripts/python episode.py tasks/fluxpad_plate runs/privileged-01 --construct --plate
+    .venv/Scripts/python episode.py tasks/fluxpad_plate runs/privileged-01
+
+The constructor has reference access and records zero provider tokens. The final command rebuilds in a temporary directory and checks the task hash, event sequence, stored images, DXF geometry, rewards and both scores. Retain the original task folder and source reference. Hashes detect local changes but do not authenticate the author. Truncations score zero. Infrastructure failures and interruptions stay ungraded. A cleanup error is recorded separately after persistence.
+
+The offline callback receives public observations and returns a structured action or batch with model, conversation_id and cumulative usage. Tests simulate failures without invoking agy. Time limits are checked after callback return.
+
+The local MCP subset in cad_stdio.py accepts a task directory and a new run path. The drawing tool returns the public interface and PNG once. The cad tool takes an actions array. Each call counts as one scripted turn. A separate process test exercises invalid requests, rendering, submission and replay with zero provider tokens.
+
+    .venv/Scripts/python -m pytest -q test_episode.py -k mcp
+
+This scripted bridge does not verify an agy session or enforce OS isolation. Live quota checks, cross-run session isolation, enforced timeouts, provider integration and experiment freeze remain pending. The pilot drawing still requires review. Procedural expansion and benchmark collection remain on hold.

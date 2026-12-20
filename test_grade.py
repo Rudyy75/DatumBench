@@ -22,13 +22,66 @@ def fixture():
     ("translation", False, True), ("scale", False, False), ("duplicate", False, False),
     ("hole", False, False), ("extra", False, False), ("radius", False, False),
     ("arc", False, False), ("open", False, False), ("cross", False, False),
-    ("box", False, False), ("empty", False, False), ("corrupt", False, False)])
+    ("box", False, False), ("empty", False, False), ("corrupt", False, False),
+    ("offset0.049", True, True), ("offset0.05", True, False), ("offset0.051", False, False),
+    ("rad0.049", True, True), ("rad0.05", True, False), ("rad0.051", False, False),
+    ("rad-0.05", True, False), ("split_circle", True, True), ("hole_box", False, False),
+    ("mirror", False, False), ("rotate", False, False), ("extra_tiny", False, False),
+    ("partial_edge", False, False), ("duplicate_hole", False, False), ("outside", False, False),
+    ("nested", False, False), ("unsupported", False, False), ("nonplanar", False, False),
+    ("chamfer", False, True), ("wrong_sweep", False, True),
+    ("reverse", True, True), ("unsubmitted", False, False)])
 def test_matrix(tmp_path, defect, strict, comparison):
     doc = fixture()
     space = doc.modelspace()
     line = space[0]
     hole = space.query("CIRCLE")[0]
-    if defect.startswith("shift"):
+    if defect.startswith("offset"):
+        hole.translate(float(defect[6:]), 0, 0)
+    elif defect.startswith("rad") and defect != "radius":
+        hole.dxf.radius += float(defect[3:])
+    elif defect in ("split_circle", "hole_box"):
+        x, y, _ = hole.dxf.center
+        space.delete_entity(hole)
+        if defect == "split_circle":
+            for start, end in [(250, 10), (10, 250)]:
+                space.add_arc((x, y), 1.1, start, end)
+        else:
+            space.add_lwpolyline([(x+i, y+j) for i,j in [(-1.1,-1.1), (1.1,-1.1),
+                                                       (1.1,1.1), (-1.1,1.1)]], close=True)
+    elif defect == "mirror":
+        for e in space:
+            e.scale(-1, 1, 1)
+            e.translate(70, 0, 0)
+    elif defect == "rotate":
+        for e in space:
+            e.rotate_z(3.141592653589793)
+            e.translate(70, 49, 0)
+    elif defect == "extra_tiny":
+        space.add_circle((26, 25), 0.01)
+    elif defect == "partial_edge":
+        space.add_line(line.dxf.start, (62, 34))
+    elif defect == "duplicate_hole":
+        space.add_entity(hole.copy())
+    elif defect == "outside":
+        space.add_circle((80, 20), 1)
+    elif defect == "nested":
+        space.add_circle(hole.dxf.center, 0.2)
+    elif defect == "unsupported":
+        space.add_point((0, 0))
+    elif defect == "nonplanar":
+        hole.translate(0, 0, 0.001)
+    elif defect in ("chamfer", "wrong_sweep"):
+        arc = space.query("ARC")[0]
+        if defect == "chamfer":
+            space.add_line(arc.start_point, arc.end_point)
+            space.delete_entity(arc)
+        else:
+            arc.dxf.start_angle, arc.dxf.end_angle = arc.dxf.end_angle, arc.dxf.start_angle
+    elif defect == "reverse":
+        for e in space.query("LINE"):
+            e.dxf.start, e.dxf.end = e.dxf.end, e.dxf.start
+    elif defect.startswith("shift"):
         for e in list(space)[:8]:
             e.translate(0, -float(defect[5:]), 0)
     elif defect == "pitch18":
@@ -74,7 +127,8 @@ def test_matrix(tmp_path, defect, strict, comparison):
         if defect == "box":
             space.add_lwpolyline([(0, 0), (70, 0), (70, 49), (0, 49)], close=True)
     path = tmp_path / "saved.dxf"
-    doc.saveas(path)
+    if defect != "unsubmitted":
+        doc.saveas(path)
     if defect == "corrupt":
         path.write_bytes(b"not dxf")
     score = grade(REF, path)
@@ -86,3 +140,22 @@ def test_matrix(tmp_path, defect, strict, comparison):
 def test_unique_matching():
     assert match([1, 1], [1], lambda a, b: a == b) == 1
     assert match([1, 0], [0, 1], lambda a, b: b <= a) == 2
+
+def test_same_vertices_different_profile(tmp_path):
+    paths = []
+    for i, order in enumerate(([0, 1, 2, 4, 3], [0, 4, 1, 2, 3])):
+        points = [(0, 0), (10, 0), (10, 10), (0, 10), (5, 5)]
+        doc = ezdxf.new(units=4)
+        doc.modelspace().add_lwpolyline([points[j] for j in order], close=True)
+        path = tmp_path / f"v{i}.dxf"
+        doc.saveas(path)
+        paths.append(path)
+    assert "outer profile" in grade(*paths)["defects"]
+
+
+@pytest.mark.parametrize("invalid", [b"", b"0\nSECTION\n2\nENTITIES\n0\nLINE\n10\nnan\n", b"\xff\x00"])
+def test_malformed(tmp_path, invalid):
+    path = tmp_path / "broken.dxf"
+    path.write_bytes(invalid)
+    assert not grade(REF, path)["pass"]
+    assert not published_plate(REF, path)

@@ -50,7 +50,7 @@ def primitives(doc):
         if kind in ("LINE", "ARC", "CIRCLE"):
             yield entity
         elif kind == "LWPOLYLINE" or (kind == "POLYLINE" and entity.is_2d_polyline):
-            if len(entity) < 2 or entity.has_width:
+            if len(entity) < 2 or entity.has_width or entity.dxf.get("thickness", 0):
                 raise ValueError("Invalid or wide polyline")
             yield from entity.virtual_entities()
         else:
@@ -71,15 +71,19 @@ def contours(path, require_mm=True, curves=None):
         else:
             if not 0 < e.dxf.radius <= 100000:
                 raise ValueError("Invalid radius")
+            if e.dxftype() == "ARC" and not all(map(math.isfinite, (e.dxf.start_angle, e.dxf.end_angle))):
+                raise ValueError("Invalid arc angle")
             points = list(e.flattening(0.0002))
-            if curves is not None:
-                center = e.ocs().to_wcs(e.dxf.center)
-                curves.append(((center.x, center.y), e.dxf.radius, LineString([(p.x, p.y) for p in points])))
         if any(abs(p.z) > 1e-8 or not all(map(math.isfinite, p)) for p in points):
             raise ValueError("Expected XY geometry")
         if len(points) < 2 or any(a == b for a, b in zip(points, points[1:])):
             raise ValueError("Degenerate edge")
         edges.append(LineString([(round(p.x, 8), round(p.y, 8)) for p in points]))
+        if not edges[-1].length:
+            raise ValueError("Collapsed edge")
+        if curves is not None and e.dxftype() != "LINE":
+            center = e.ocs().to_wcs(e.dxf.center)
+            curves.append(((center.x, center.y), e.dxf.radius, edges[-1]))
     merged = line_merge(MultiLineString(edges))
     rings = list(getattr(merged, "geoms", [merged]))
     if not rings or not all(r.is_ring for r in rings):

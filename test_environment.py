@@ -60,6 +60,18 @@ def test_submission(task):
     assert not grade(env.reference, env.reference)["pass"]
     env.close()
 
+
+def test_feasibility(task):
+    import json
+    from policy import check_task
+    assert check_task(task)["operations"] == 47
+    manifest = task / "task.json"
+    data = json.loads(manifest.read_text())
+    data["public"]["operations"] = 46
+    manifest.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="budget"):
+        check_task(task)
+
 def test_bulges_and_replay(tmp_path):
     import ezdxf
     from PIL import Image, ImageDraw
@@ -93,4 +105,20 @@ def test_bulges_and_replay(tmp_path):
     env.reset(folder)
     for batch, expected in history:
         assert env.step(batch)[0]["results"] == expected
+    env.close()
+
+def test_progress_cannot_accumulate(task):
+    from grade import grade
+    env = Environment()
+    env.reset(task)
+    env.step([dict(action="rectangle", lower=[0, 0], upper=[70, 49]), dict(action="save")])
+    before = grade(env.reference, env.path)
+    assert 0 <= before["progress"] < 1
+    for key in ("E2", "E3"):
+        _, reward, _, _, info = env.step([
+            dict(action="circle", center=[20, 20], radius=1),
+            dict(action="erase", id=key),
+            dict(action="move", id="E1", delta=[0, 0]),
+            dict(action="save")])
+        assert reward == 0 and not info and grade(env.reference, env.path) == before
     env.close()
