@@ -8,6 +8,25 @@ Across five paired parts (ten drawings each), **Gemini 4 Hydrogen High passed 4/
 
 [Read the study](results/REPORT.md) · [Hydrogen Saddle / Hole](results/figures/07.png) · [Helium Yoke / Hole](results/helium/figures/05.png) · [Run an episode](docs/environment.md)
 
+## How an episode works
+
+```mermaid
+flowchart TD
+    Part["One part design"] --> Drawings["Two drawings of the same part"]
+    Part --> Ref["Private reference DXF"]
+    Drawings -->|Edge or hole datum| Reset["reset() · Start with a blank DXF"]
+    Reset -->|Drawing, rules and budgets| Agent["Model agent"]
+    Agent -->|JSON action or batch| Env["step() · Draw, edit, inspect or submit"]
+    Env -->|Results, errors, renders and remaining budget| Agent
+    Env -->|Submitted DXF| Grade{"Valid geometry and match<br/>within 0.05 mm?"}
+    Ref -.-> Grade
+    Grade -->|Yes| Pass(["Reward 1"])
+    Grade -->|No| Fail(["Reward 0"])
+    Env -->|Budget exhausted before submission| Fail
+```
+
+The agent has 60 turns and 300 operations, with up to 32 operations per turn. It can request a render of its current drawing. The reference DXF stays hidden from the agent during evaluation.
+
 ## The experiment
 
 Each of five parts comes with two drawings of the exact same DXF. One locates the first square from the outside edges (*edge*); the other measures from a mounting hole center (*hole*).
