@@ -1,6 +1,6 @@
 # Run a CAD episode
 
-Use the Python interpreter from the [root setup](../README.md#replay-the-ten-submissions). Generate the five pairs once from the repository root. The generator refuses to overwrite an existing directory.
+Use the Python interpreter from the [root setup](../README.md#replay-both-runs). Generate the five pairs once from the repository root. The generator refuses to overwrite an existing directory.
 
 ```powershell
 .venv/Scripts/python datumbench/panels.py --dest tasks/panels
@@ -51,19 +51,30 @@ Use a dimensioned main view and one planar DXF in millimetres with closed contou
 
 Review `tasks/example/public/drawing.png` against the part before evaluation. Pass `Path("tasks/example")` to reset. Manifests contain local paths, so regenerate after moving the source files. The [panel tests](../tests/test_panels.py) demonstrate reconstruction using public operations.
 
-## Replaying the private records
+## Offline replay
 
 [Public replay](../datumbench/replay.py) regenerates the reviewed tasks in temporary storage. It checks file hashes, submitted geometry and deterministic scores. A mismatch stops replay. Pass `--results results/helium` to replay the Helium High run, and add `--figures` to rebuild figures (including `results/figures/models.png`). Use the pinned Windows environment for exact PDF and PNG checks. Local fonts and rendering libraries can affect output.
 
-To run the same frozen `controlled_v1` tasks against `gemini-helium-high` without touching any file hashed in `protocol-controlled-v1.json`, use [run_helium.py](../datumbench/run_helium.py) (requires `agy` 1.6.1 on `PATH` and `tasks/controlled_v1`):
+## Optional live Helium evaluation
+
+[run_helium.py](../datumbench/run_helium.py) requires the exact `agy` 1.6.1 binary hashed in the [protocol](../datumbench/protocol-controlled-v1.json) on `PATH`. Generate the runner's task directory once if absent, then verify it offline.
 
 ```powershell
+.venv/Scripts/python datumbench/panels.py --dest tasks/controlled_v1
 .venv/Scripts/python datumbench/run_helium.py
-.venv/Scripts/python datumbench/run_helium.py --live 1
-.venv/Scripts/python datumbench/run_helium.py --report
 ```
 
-The historical runners resolve files from the working directory. Keep the frozen modules, protocols and pins together. For a private audit of the retained continuation on the original workstation, start in the repository root and use the matching agy binary on PATH for hashing. This command makes no provider request.
+With an authenticated account and access to `gemini-helium-high`, the following command starts one live session and consumes quota.
+
+```powershell
+.venv/Scripts/python datumbench/run_helium.py --live 1
+```
+
+The runner refuses to overwrite an existing slot. Once all ten slots have completed, use `.venv/Scripts/python datumbench/run_helium.py --report` to audit and summarize the local records.
+
+## Private Hydrogen audit
+
+This audit requires the original workstation's private records and matching `agy` binary on `PATH`. Start in the repository root. This command makes no provider request.
 
 ```powershell
 Push-Location datumbench

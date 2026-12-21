@@ -77,7 +77,7 @@ def compare_models(path, hydrogen_rows, helium_rows):
                 ))
                 label(x + 4, y + 0.55, "Pass" if ok else "Fail", 9.5, color, align="center")
                 label(x + 4, y - 1.05, row["hits"] + "/" + row["expected"], 7.5, "#596b79", align="center", weight="normal")
-    label(3, 1.8, "Cell text shows strict square-center recall (0 on invalid geometry). Both models failed Yoke / Hole with the same 12 mm upper-hole datum offset.", 7.8, "#596b79", weight="normal")
+    label(3, 1.8, "Fractions show scored square centers (zero for invalid parts). On Yoke / Hole, Hydrogen misplaced the squares. Helium misplaced both holes and squares.", 7.8, "#596b79", weight="normal")
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=180)
 

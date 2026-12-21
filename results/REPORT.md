@@ -45,7 +45,7 @@ For each drawing we counted the expected square centers that had a unique match 
 
 For a second, exploratory calculation we counted centers even when openings intersected. Only Saddle’s edge score changed, from 0/23 to 23/23. The two measures answer different questions. A designer checking whether the part is usable needs the strict result. Someone debugging the agent also needs to know which features landed in the right place.
 
-## All ten submissions
+## Hydrogen High submissions
 
 Follow a trial number to compare the drawing, submitted part and overlay. All distances are in millimetres.
 
@@ -120,9 +120,9 @@ Helium High passed every drawing except slot 5 ([Yoke / Hole](helium/figures/05.
 
 ### What happened in Helium High's only failure
 
-On [Yoke / Hole](helium/figures/05.png), Helium High made the same datum-chain error as Hydrogen High: it placed the four upper mounting holes at `Y = 136` (the mounting-row spacing) instead of `12 + 136 = 148`, leaving them **12 mm too low**.
+On [Yoke / Hole](helium/figures/05.png), Hydrogen High placed the upper holes correctly at `Y = 148` but put the first square at `Y = 139` instead of `127`. Helium High placed the four upper mounting holes at `Y = 136` (the mounting-row spacing) instead of `12 + 136 = 148`, leaving them **12 mm too low**.
 
-Unlike Hydrogen High, it noticed something looked wrong after rendering on turn 3. It spent turns 4 and 5 patching the **squares** instead of the **holes**: first moving all 26 squares up by `+11 mm` (turn 4), rendering again, then moving all 26 down by `-4 mm` (turn 5). It submitted with:
+The [Helium action log](helium/actions/05.jsonl) shows the first square started at `Y = 115`. After rendering on turn 3, Helium moved all 26 squares up 11 mm on turn 4 and down 4 mm on turn 5, rendering after each move. The holes stayed in place. The final submission had the following errors.
 
 - 4/8 holes matching (upper row 12 mm low: `136` vs `148`)
 - 0/26 squares matching (first center `122` vs `127`, all five rows 5 mm low)
@@ -132,10 +132,10 @@ Unlike Hydrogen High, it noticed something looked wrong after rendering on turn 
 
 ### Limitations to read alongside both runs
 
-- **Small sample, single attempt per drawing:** five paired designs give wide intervals (Wilson 95% CI: 11.8%–76.9% for 2/5, 37.6%–96.4% for 4/5, and 56.6%–100.0% for 5/5).
+- **Small sample, one scored submission per model per drawing:** five paired designs give wide intervals (Wilson 95% CI: 11.8%–76.9% for 2/5, 37.6%–96.4% for 4/5, and 56.6%–100.0% for 5/5).
 - **No calculator or Python tool:** failures combine visual reading, datum transfer and mental arithmetic; this protocol cannot isolate which step caused a slip without an ablation that adds arithmetic/measurement tools.
 - **Image delivery:** we verify the exact PNG bytes sent to `agy`, not any server-side resizing.
 
 ## Reproduce
 
-Follow the [root instructions](../README.md#replay-both-runs). The [action files](actions) (and [Helium action files](helium/actions)) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The private audits also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.
+Follow the [root instructions](../README.md#replay-both-runs). The [action files](actions) (and [Helium action files](helium/actions)) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The freeze covers the original Hydrogen sources. The Helium runner was added later. The private audits also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.
