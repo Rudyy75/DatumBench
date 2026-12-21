@@ -88,6 +88,54 @@ The [grader](../datumbench/development.py) moves the reference origin to the low
 
 We [reconstructed all ten sheets](../docs/DEVELOPMENT.md) from their visible dimensions. For each failure we also compared the PNG in the recorded request with the original and checked the dimensions against the DXF. We found no mismatch. The [Fluxpad regression tests](../docs/pilot.md) cover 46 additional cases on a separate design.
 
+## Follow-up: Gemini Helium High
+
+We ran the same ten frozen tasks, prompt, isolation rules and strict grader on `gemini-helium-high` via [run_helium.py](../datumbench/run_helium.py) without modifying any frozen Hydrogen source file. All ten slots completed in order with zero infrastructure failures, zero retries, zero malformed replies and zero rejected operations.
+
+![Hydrogen High vs Helium High outcomes across the five designs](figures/models.png)
+
+| Measure | Hydrogen High | Helium High |
+|---|---:|---:|
+| Strict passes | 4/10 (2/5 edge, 2/5 hole) | **9/10 (5/5 edge, 4/5 hole)** |
+| Invalid parts | 3/10 | 0/10 |
+| Mean scored square-center recall (edge / hole) | 77.69% / 40.00% | **100.00% / 80.00%** |
+| Replies / operations / renders | 31 / 560 / 10 | 36 / 619 / 13 |
+| Reported tokens (thinking) | 1,174,633 | 1,725,064 (349,915) |
+| Summed session seconds | 1,348.32 | 1,796.61 |
+
+Helium High passed every drawing except slot 5 ([Yoke / Hole](helium/figures/05.png)), which took **6 replies, 117 operations, 3 renders and 580,176 tokens** (33.6% of its total run, including 147,089 thinking tokens).
+
+| Slot | Task | Reward | Centers | Turns / ops / renders | Tokens (thinking) | Seconds |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | [Fork / hole](helium/figures/01.png) | 1 | 21/21 | 3 / 52 / 1 | 91,564 (14,592) | 68.12 |
+| 2 | [Saddle / edge](helium/figures/02.png) | 1 | 23/23 | 3 / 55 / 1 | 97,933 (16,321) | 86.44 |
+| 3 | [Pendant / hole](helium/figures/03.png) | 1 | 19/19 | 3 / 53 / 1 | 150,142 (53,960) | 383.90 |
+| 4 | [Comb / edge](helium/figures/04.png) | 1 | 22/22 | 3 / 58 / 1 | 125,783 (14,051) | 237.89 |
+| 5 | [Yoke / hole](helium/figures/05.png) | 0 | 0/26 | 6 / 117 / 3 | 580,176 (147,089) | 553.85 |
+| 6 | [Fork / edge](helium/figures/06.png) | 1 | 21/21 | 3 / 52 / 1 | 91,554 (14,410) | 64.33 |
+| 7 | [Saddle / hole](helium/figures/07.png) | 1 | 23/23 | 4 / 54 / 1 | 206,248 (34,993) | 147.30 |
+| 8 | [Pendant / edge](helium/figures/08.png) | 1 | 19/19 | 3 / 53 / 1 | 107,765 (20,494) | 99.13 |
+| 9 | [Comb / hole](helium/figures/09.png) | 1 | 22/22 | 3 / 57 / 1 | 84,734 (11,615) | 56.82 |
+| 10 | [Yoke / edge](helium/figures/10.png) | 1 | 26/26 | 5 / 68 / 2 | 189,165 (22,390) | 98.83 |
+
+### What happened in Helium High's only failure
+
+On [Yoke / Hole](helium/figures/05.png), Helium High made the same datum-chain error as Hydrogen High: it placed the four upper mounting holes at `Y = 136` (the mounting-row spacing) instead of `12 + 136 = 148`, leaving them **12 mm too low**.
+
+Unlike Hydrogen High, it noticed something looked wrong after rendering on turn 3. It spent turns 4 and 5 patching the **squares** instead of the **holes**: first moving all 26 squares up by `+11 mm` (turn 4), rendering again, then moving all 26 down by `-4 mm` (turn 5). It submitted with:
+
+- 4/8 holes matching (upper row 12 mm low: `136` vs `148`)
+- 0/26 squares matching (first center `122` vs `127`, all five rows 5 mm low)
+- `area_difference_mm2`: 3,894.28, `max_displacement_mm`: 12.0, `mean_displacement_mm`: 5.24
+
+![Helium High Yoke hole submission with upper holes 12 mm low and squares 5 mm low](helium/figures/05.png)
+
+### Limitations to read alongside both runs
+
+- **Small sample, single attempt per drawing:** five paired designs give wide intervals (Wilson 95% CI: 11.8%–76.9% for 2/5, 37.6%–96.4% for 4/5, and 56.6%–100.0% for 5/5).
+- **No calculator or Python tool:** failures combine visual reading, datum transfer and mental arithmetic; this protocol cannot isolate which step caused a slip without an ablation that adds arithmetic/measurement tools.
+- **Image delivery:** we verify the exact PNG bytes sent to `agy`, not any server-side resizing.
+
 ## Reproduce
 
-Follow the [root instructions](../README.md#replay-the-ten-submissions). The [action files](actions) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The private audit also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.
+Follow the [root instructions](../README.md#replay-both-runs). The [action files](actions) (and [Helium action files](helium/actions)) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The private audits also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.

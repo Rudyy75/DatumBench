@@ -53,7 +53,15 @@ Review `tasks/example/public/drawing.png` against the part before evaluation. Pa
 
 ## Replaying the private records
 
-[Public replay](../datumbench/replay.py) regenerates the reviewed tasks in temporary storage. It checks file hashes, submitted geometry and deterministic scores. A mismatch stops replay. Use the pinned Windows environment for exact PDF and PNG checks. Local fonts and rendering libraries can affect output.
+[Public replay](../datumbench/replay.py) regenerates the reviewed tasks in temporary storage. It checks file hashes, submitted geometry and deterministic scores. A mismatch stops replay. Pass `--results results/helium` to replay the Helium High run, and add `--figures` to rebuild figures (including `results/figures/models.png`). Use the pinned Windows environment for exact PDF and PNG checks. Local fonts and rendering libraries can affect output.
+
+To run the same frozen `controlled_v1` tasks against `gemini-helium-high` without touching any file hashed in `protocol-controlled-v1.json`, use [run_helium.py](../datumbench/run_helium.py) (requires `agy` 1.6.1 on `PATH` and `tasks/controlled_v1`):
+
+```powershell
+.venv/Scripts/python datumbench/run_helium.py
+.venv/Scripts/python datumbench/run_helium.py --live 1
+.venv/Scripts/python datumbench/run_helium.py --report
+```
 
 The historical runners resolve files from the working directory. Keep the frozen modules, protocols and pins together. For a private audit of the retained continuation on the original workstation, start in the repository root and use the matching agy binary on PATH for hashing. This command makes no provider request.
 

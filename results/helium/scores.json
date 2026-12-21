@@ -1,0 +1,375 @@
+{
+  "1": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 21,
+      "found": 21,
+      "hits": 21,
+      "recall": 1.0
+    },
+    "geometry_sha256": "a2295a6a85aa5d2e24108411f39135be872d0a4a5ac3029e1c641071bbbebcf7"
+  },
+  "2": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 23,
+      "found": 23,
+      "hits": 23,
+      "recall": 1.0
+    },
+    "geometry_sha256": "f89012168514af39a6a95f066300009611045589a1823cc0669a96730aebecfc"
+  },
+  "3": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 19,
+      "found": 19,
+      "hits": 19,
+      "recall": 1.0
+    },
+    "geometry_sha256": "092e44e6545570a85d88dbd9765b77795f4773ce36919563d7c71536437e0a9d"
+  },
+  "4": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 22,
+      "found": 22,
+      "hits": 22,
+      "recall": 1.0
+    },
+    "geometry_sha256": "226bef093824ab19740cc0e2fda5909854038775b4073e2d002cc80fa68b73fa"
+  },
+  "5": {
+    "strict": {
+      "area_difference_mm2": 3894.275175352491,
+      "cutouts": {
+        "extra": 26,
+        "missing": 26,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "defects": [
+        "missing or incorrect openings",
+        "extra or incorrect openings"
+      ],
+      "extra": 30,
+      "holes": {
+        "extra": 4,
+        "missing": 4,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "max_displacement_mm": 12.0,
+      "mean_displacement_mm": 5.235294117647059,
+      "missing": 30,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": false,
+      "precision": 0.11764705882352941,
+      "progress": 0.45882352941176474,
+      "recall": 0.11764705882352941,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 26,
+      "found": 26,
+      "hits": 0,
+      "recall": 0.0
+    },
+    "geometry_sha256": "51f6e9e76fdf61a099fd717054c727405917cdd7035980d80128b5f338d8b3c3"
+  },
+  "6": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 21,
+      "found": 21,
+      "hits": 21,
+      "recall": 1.0
+    },
+    "geometry_sha256": "a2295a6a85aa5d2e24108411f39135be872d0a4a5ac3029e1c641071bbbebcf7"
+  },
+  "7": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 23,
+      "found": 23,
+      "hits": 23,
+      "recall": 1.0
+    },
+    "geometry_sha256": "52feb59700158b9e5e875eb3910bae5fdfeaccbf45e352ed8fbd86cf0f36af20"
+  },
+  "8": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 19,
+      "found": 19,
+      "hits": 19,
+      "recall": 1.0
+    },
+    "geometry_sha256": "092e44e6545570a85d88dbd9765b77795f4773ce36919563d7c71536437e0a9d"
+  },
+  "9": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 22,
+      "found": 22,
+      "hits": 22,
+      "recall": 1.0
+    },
+    "geometry_sha256": "226bef093824ab19740cc0e2fda5909854038775b4073e2d002cc80fa68b73fa"
+  },
+  "10": {
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "squares": {
+      "expected": 26,
+      "found": 26,
+      "hits": 26,
+      "recall": 1.0
+    },
+    "geometry_sha256": "ded0197ef7e8ad57e718101a37d9020412afe05ee2b538ea771c471d11adf1b3"
+  }
+}

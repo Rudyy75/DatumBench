@@ -4,6 +4,7 @@ from io import BytesIO
 import ezdxf
 from ezdxf.path import make_path
 from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 from PIL import Image
 from shapely import LineString
 
@@ -40,6 +41,45 @@ def summary(folder, rows):
             ax.barh(y, 17*int(row["hits"])/int(row["expected"]), height=1.8, left=x, color=color)
             label(x+18, y, row["hits"]+"/"+row["expected"], 10)
     fig.savefig(folder / "pairs.png", dpi=180)
+
+
+def compare_models(path, hydrogen_rows, helium_rows):
+    fig = Figure(figsize=(10, 4.3))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set(xlim=(0, 100), ylim=(0, 44))
+    ax.axis("off")
+
+    def label(x, y, text, size=10.5, color=INK, align="left", weight="bold"):
+        ax.text(x, y, text, va="center", ha=align, fontsize=size, weight=weight, color=color)
+
+    hyd = {r["task"]: r for r in hydrogen_rows}
+    hel = {r["task"]: r for r in helium_rows}
+    designs = sorted({t.split("/")[0] for t in hyd})
+    hyd_pass = sum(int(r["reward"]) for r in hydrogen_rows)
+    hel_pass = sum(int(r["reward"]) for r in helium_rows)
+    label(12.5, 40, "Hydrogen High", 13, "#205a95")
+    label(12.5, 36.6, f"{hyd_pass}/10 strict passes", 9.5, "#596b79", weight="normal")
+    label(60.5, 40, "Helium High", 13, "#007361")
+    label(60.5, 36.6, f"{hel_pass}/10 strict passes", 9.5, "#596b79", weight="normal")
+    for base, data in ((16, hyd), (64, hel)):
+        for j, variant in enumerate(("edge", "hole")):
+            x = base + 15 * j
+            label(x + 4, 31.8, variant.title(), 10, "#596b79", align="center")
+            for k, part in enumerate(designs):
+                y = 26 - 5.2 * k
+                if j == 0 and base == 16:
+                    label(3, y, part.title())
+                row = data[part + "/" + variant]
+                ok = int(row["reward"])
+                color = GREEN if ok else RED
+                ax.add_patch(Rectangle(
+                    (x - 3.5, y - 1.9), 15, 3.8, fc="#e8f3f0" if ok else "#fbecee", ec="none"
+                ))
+                label(x + 4, y + 0.55, "Pass" if ok else "Fail", 9.5, color, align="center")
+                label(x + 4, y - 1.05, row["hits"] + "/" + row["expected"], 7.5, "#596b79", align="center", weight="normal")
+    label(3, 1.8, "Cell text shows strict square-center recall (0 on invalid geometry). Both models failed Yoke / Hole with the same 12 mm upper-hole datum offset.", 7.8, "#596b79", weight="normal")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=180)
 
 
 def comparison(folder, row, task, env):
