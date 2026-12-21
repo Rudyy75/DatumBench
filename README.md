@@ -1,29 +1,24 @@
 # DatumBench
 
-DatumBench is a 2D CAD environment for testing where multimodal agents lose precision. An agent reads a dimensioned drawing, builds a part through CAD actions, and submits a DXF. A geometry checker returns a binary reward. The action trace lets you locate the first misplaced feature and follow the error through later edits.
+Can a model turn a dimensioned drawing into a part that fits? DatumBench is an RL environment for 2D CAD. The agent draws, inspects and edits a part. On submission, a geometry checker compares its DXF with a private reference and returns 1 or 0.
 
-**One missed offset moved 23 openings.** On the Saddle drawing, Gemini 4 Hydrogen High placed the upper mounting holes at 141 mm. The drawing specified 141 mm *between rows*, with the lower row 13 mm above the base. Both attempts made that error. When the squares were located from an outside edge, all 23 centers were correct. When located from a mounting hole, all 23 shifted down 13 mm. Both parts failed.
+In one task, Gemini 4 Hydrogen High missed a 13 mm offset. **All 23 square openings ended up 13 mm too low.** The agent got every square size and every gap right.
 
-[Compare the edge drawing](results/figures/02.png) · [Compare the hole drawing](results/figures/07.png) · [Read the study](results/REPORT.md)
+[See the failed part](results/figures/07.png) · [Read the study](results/REPORT.md) · [Run an episode](docs/environment.md)
 
-## The task
+## The experiment
 
-Five parts, two drawings per part, one reference DXF per pair. Only the dimensions locating the first square change. This lets an evaluator test whether a model can transfer a measurement between reference points while holding the target geometry fixed.
+Each of five parts comes with two drawings. One locates the first square from the outside edges. The other measures from a mounting hole. Both describe exactly the same part.
 
-| Agent interface | Contract |
-|---|---|
-| Observation | Drawing PNG, task instructions, remaining budget and action results |
-| Actions | Draw, edit, inspect, render and submit a persistent CAD document |
-| Reward | 1 for a valid submitted part within 0.05 mm, otherwise 0. Infrastructure failures are ungraded. |
-| Budget | 60 replies, 300 attempted operations, up to 32 per batch |
+Hydrogen High passed two of five drawings each way. The difference showed up in the placement of the squares. On average, 77.7% of their centers were within tolerance using edges, compared with 40.0% using holes. Invalid parts score zero on this measure.
 
-**Hydrogen High passed 2/5 in each condition.** Mean square-center recall was 77.7% from edges and 40.0% from holes. Invalid parts receive zero recall, including both Saddle submissions. Two infrastructure exclusions led to authorized retries. These are descriptive results on five reviewed designs.
+![Passes and square centers within tolerance for each design](results/figures/pairs.png)
 
-![Strict pass or fail and scored square centers for each pair](results/figures/pairs.png)
+These are ten scored attempts, including two retries after infrastructure failures. The [report](results/REPORT.md) explains what the retries and small sample mean for interpretation.
 
-## Replay all ten submissions
+## Replay the ten submissions
 
-Tested on Windows with CPython 3.14.7 and uv. Run from the repository root. No API key, model access or external drawing download is needed.
+Run these commands from the repository root on Windows with uv. Replay runs locally without a model account.
 
 ```powershell
 uv venv --python 3.14.7
@@ -32,10 +27,10 @@ uv pip install -r datumbench/requirements.txt
 .venv/Scripts/python -m pytest -q
 ```
 
-Replay regenerates the inputs, checks their frozen hashes, applies the [recorded actions](results/actions), and verifies the submitted geometry and scores. Add `--figures` to rebuild the charts and overlays. Tests requiring the [optional Fluxpad pilot](docs/pilot.md) skip when its assets are absent.
+The replay regenerates each drawing and reference, checks their hashes, then runs the [recorded CAD actions](results/actions). It stops if the submitted geometry or scores differ. Add `--figures` to rebuild the plots.
 
-## Use the environment
+The [Fluxpad pilot](docs/pilot.md) uses optional third-party files. Tests that need them skip when those files are absent.
 
-[Run an episode or register a drawing](docs/environment.md) · [Inspect the grader](datumbench/development.py) · [Read the frozen study plan](datumbench/EXPERIMENT.md) · [Download trial metrics](results/trials.csv)
+## Build a task
 
-Inspired by [TechDraw AI’s CAD reconstruction experiment](https://techdrawai.com/blog/connect-gemini-4-argon-to-autocad). The controlled drawings, environment and grader are independently implemented.
+The [environment guide](docs/environment.md) covers the Python interface and adding a drawing. The [grader](datumbench/development.py) checks absolute placement and geometry to 0.05 mm. Each episode allows 60 replies and 300 operations, with up to 32 operations per reply.

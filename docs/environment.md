@@ -1,6 +1,6 @@
 # Run a CAD episode
 
-Use the Python interpreter from the [root setup](../README.md#replay-all-ten-submissions). Generate the five pairs once from the repository root. The generator refuses to overwrite an existing directory.
+Use the Python interpreter from the [root setup](../README.md#replay-the-ten-submissions). Generate the five pairs once from the repository root. The generator refuses to overwrite an existing directory.
 
 ```powershell
 .venv/Scripts/python datumbench/panels.py --dest tasks/panels
@@ -31,13 +31,15 @@ finally:
 
 Expected reward is zero. The part has 21 square cutouts displaced 2 mm to the left. Compare [the overlay](../results/figures/01.png) with the [three action batches](../results/actions/01.jsonl).
 
-## Agent boundary
+## What the agent sees
 
-- Pass only the observation to the agent. Reset supplies PNG bytes under `drawing`, instructions, action parameters and limits. Later observations contain per-operation results and remaining turns. A render returns PNG bytes of the current document.
-- Send one dictionary or a list of up to 32 dictionaries. For example, `{"action":"circle","center":[12,138],"radius":3}` adds a hole. Use `list` to review entities and `move` with an entity ID and delta to adjust a position.
-- Invalid operations spend budget. Earlier edits persist. An empty batch costs one operation. An oversized batch is rejected and charged up to the remaining budget. A reset discards the document.
-- `submit` terminates and grades the document. `save` alone earns nothing. Running out of turns or operations without submission truncates the episode with zero reward. Copy the artifact before reset or close if you need it.
-- Keep the environment object, task directory, metadata, final diagnostics and reference files inside the evaluator. For untrusted policies, run the agent separately. This example runs trusted local actions in process. The repository contains solutions, so agents with repository access can read the answers.
+Pass the observation to the agent. Keep the environment object, reference, metadata and final diagnostics on the evaluator side. The example runs trusted actions in one process. Run an untrusted agent separately and keep the repository out of its workspace because it contains the solutions.
+
+On reset, the observation includes the drawing PNG, instructions and action limits. Each step returns the results of the requested operations and the remaining turn count. For example, `{"action":"circle","center":[12,138],"radius":3}` draws a hole. Use `list` to find its ID, `move` to adjust it and `render` to see the document.
+
+Send one action or up to 32 at once. A failed action costs one operation and leaves earlier edits intact. An empty batch costs one operation. An oversized batch consumes its length up to the remaining budget without applying any edits.
+
+Only `submit` triggers grading. If the agent runs out of turns or operations first, the episode ends with zero reward, even if it used `save`. Copy any DXF you want to keep before resetting or closing the environment.
 
 ## Register another part
 
@@ -49,7 +51,7 @@ Use a dimensioned main view and one planar DXF in millimetres with closed contou
 
 Review `tasks/example/public/drawing.png` against the part before evaluation. Pass `Path("tasks/example")` to reset. Manifests contain local paths, so regenerate after moving the source files. The [panel tests](../tests/test_panels.py) demonstrate reconstruction using public operations.
 
-## Reproduction boundaries
+## Replaying the private records
 
 [Public replay](../datumbench/replay.py) regenerates the reviewed tasks in temporary storage. It checks file hashes, submitted geometry and deterministic scores. A mismatch stops replay. Use the pinned Windows environment for exact PDF and PNG checks. Local fonts and rendering libraries can affect output.
 

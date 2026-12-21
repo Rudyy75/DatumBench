@@ -1,12 +1,24 @@
-# Switch panel development audit
+# Checking the drawings against the reference parts
 
-This pair stays in development. Reproduce with `.venv/Scripts/python -m pytest -q tests/test_grade.py tests/test_development.py tests/test_plate_pair.py`. Use `.venv/Scripts/python datumbench/plate_pair.py --dest tasks/review_copy` with a fresh destination to inspect the sheets. Each public directory contains only drawing.png.
+We read the ten PNGs by hand and wrote down the dimensions in [test_panels.py](../tests/test_panels.py). The test builds each part through the agent’s CAD interface before comparing it with the reference. This checks that the drawings contain enough information to reconstruct each part. The same developer made and checked the drawings.
 
-## Reading the two public PNGs
+## Five paired tasks
 
-I read the visible dimensions and extension lines at 3300 × 2550 without measuring pixels. This is a manual transcription by the implementer, not a blind second-reader study. The tests pin both PNG hashes. The reconstruction uses the transcription for each hash and takes no dimensions from PDF text, generator constants, manifests or reference entities. A changed raster needs another visual review.
+Run `.venv/Scripts/python -m pytest -q tests/test_panels.py` from the repository root. The tests check the PNG hashes, geometry and reward. Each pair has a common reference. The counts below apply to either drawing.
 
-For nominal XY reconstruction, use the lower-left envelope as (0, 0), with X right and Y up. The PNG specifies millimetres. The task supplies the absolute coordinate convention. Assume the horizontal and vertical alignments shown, square sides parallel to the outline and tangent corner rounds. No assumption of overall symmetry is needed.
+| Part | Squares | Holes | Primitive matches per sheet | Operations including submit | Minimum gap between contours (mm) |
+|---|---:|---:|---:|---:|---:|
+| Spindle guard | 21 | 7 | 111 | 49 | 8.077 |
+| Pendant fascia | 19 | 9 | 106 | 50 | 3.000 |
+| Cable saddle | 23 | 6 | 119 | 51 | 2.750 |
+| Dual conduit guard | 22 | 7 | 119 | 54 | 4.000 |
+| Harness yoke | 26 | 8 | 137 | 60 | 3.000 |
+
+All ten saved constructions earned 1.0 in two batches. Gap measurements use flattened contours. Geometry and hashes have been reviewed during development. Treat each pair as one geometry in any later analysis. No model performance or manufacturing suitability is established.
+
+## Worked example from development
+
+The switch panel below was a separate exercise before the five pairs. [Its test](../tests/test_plate_pair.py) uses the lower-left envelope as the origin, with X right and Y up.
 
 | Constraint read from either sheet | Consequence in mm |
 |---|---|
@@ -28,26 +40,3 @@ These constraints fix every nominal edge under the stated drawing conventions. T
 Use `development.Environment` for development scoring. Frozen runners retain their original scorer and historical results. The 46 original synthetic cases run against both strict scorers. The additional cases exercise positive separation, combined drill errors, inclusive diagonal tolerance, contour traversal and arc continuity. Adjacent split arcs are permitted. A chord interrupting an arc creates two runs. A contour that retraces more than twice the linear tolerance along the reference fails even if it stays in the distance band.
 
 The scorer inherits 0.0002 mm curve flattening and eight-place endpoint rounding. It uses 256 buffer segments per quadrant with a circumscribed join correction (under 0.0000005 mm at the maximum configured tolerance). Vertex distance and center checks retain 1e-9 mm slack. Projected traversal is approximate near closely spaced edges. Contacts involving flattened arcs below the sampling resolution and arbitrary malformed third-party DXFs remain limitations. The regression suite measures known synthetic cases, not general verifier error rates.
-
-## Five asymmetric pairs
-
-Run `.venv/Scripts/python datumbench/panels.py` once from the repository root to generate tasks/panels_marked. Use --dest with a fresh directory for another copy. Each part has one private reference and two public PNGs in separate task folders. A uses the left and top envelope. B uses the top-left mounting hole center. Both dimensions locate the first square center of the top row. Subsequent shifts are relative to the previous row's first center.
-
-Run `.venv/Scripts/python -m pytest -q tests/test_panels.py` to regenerate and check all ten in temporary storage. The checks use manual readings pinned to PNG hashes, independently solved outline vertices and arcs, and public rectangle, line, arc and circle actions. The private reference is used for scoring and exact entity comparison. This is an implementer review with a separate construction, not a blinded study or an OCR test.
-
-| Part | Squares | Holes | Primitive matches per sheet | Operations including submit | Minimum gap between contours (mm) |
-|---|---:|---:|---:|---:|---:|
-| Spindle guard | 21 | 7 | 111 | 49 | 8.077 |
-| Pendant fascia | 19 | 9 | 106 | 50 | 3.000 |
-| Cable saddle | 23 | 6 | 119 | 51 | 2.750 |
-| Dual conduit guard | 22 | 7 | 119 | 54 | 4.000 |
-| Harness yoke | 26 | 8 | 137 | 60 | 3.000 |
-
-All ten saved constructions earned 1.0 in two batches. Gap measurements use flattened contours. Geometry and hashes have been reviewed during development. Treat each pair as one geometry in any later analysis. No model performance or manufacturing suitability is established.
-
-
-### Revised markings
-
-The 4680 × 2880 public sheets add radial leaders, direct corner dimensions, recess axes and matching S labels on row extension lines and schedules. Positive shifts run right and negative shifts left from the preceding row's first center. Omitted grid positions are spelled out. The column chain moves to the populated row at missing sites. Crossing extension lines break at dimension arrows.
-
-I read each revised PNG, solved the outlines clockwise and used public polylines for the squares in a separate offline check. The retained regression uses rectangles. All ten scored 1.0 and matched the original and revised geometric primitives exactly. The earlier tasks/panels files stay separate. DXF class declarations changed order on regeneration, so the byte hashes differ. The offline script also compares with the earlier geometry when present. The original dimension chains remain, but no live test measured the effect on model difficulty.

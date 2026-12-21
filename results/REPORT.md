@@ -1,16 +1,12 @@
-# When a mounting-hole error moves an entire grid
+# How a 13 mm error spread across a CAD drawing
 
-**Question.** Can an agent reconstruct the same part when the drawing locates its first square from a mounting hole instead of the outside edges?
+We gave Gemini 4 Hydrogen High two drawings of the same cable saddle. In both attempts it placed the upper mounting holes 13 mm too low. In one attempt every square opening was in the right place. In the other, all 23 squares moved with the holes.
 
-Gemini 4 Hydrogen High passed two of five drawings in each condition. Which parts passed changed. Fork passed only from the edges, Comb only from the hole. The clearest difference appeared in two failed Saddle submissions. Both misplaced the same mounting holes, but only one propagated that error to the square grid.
+The difference between the drawings was where the dimensions for the first square started. One used the outside edges of the part. The other used the center of the upper-left mounting hole. That starting point is called a *datum*.
 
-**Scope.** These ten scored submissions include two authorized retries. The [frozen protocol](../datumbench/EXPERIMENT.md) prohibited replacements. The original series remains incomplete and has no primary estimate. All contrasts below describe the continuation.
+## Reading the two submissions
 
-![Five paired outcomes and scored center counts](figures/pairs.png)
-
-## What the terminal reward hides
-
-The Saddle drawing puts its lower hole row 13 mm above the base and its upper row another 141 mm up. Both submissions used Y = 141 mm for the upper holes, which should have been at 154 mm.
+The drawing gives 141 mm between the mounting rows. The lower row sits 13 mm above the base, so the upper row belongs at 154 mm. Both submissions used 141 mm as the upper row’s height.
 
 | Measurement | [Saddle · edge](figures/02.png) | [Saddle · hole](figures/07.png) |
 |---|---:|---:|
@@ -24,11 +20,34 @@ In the edge submission, two upper holes cut into squares. In the hole submission
 
 ![Saddle hole submission with all square openings displaced downward](figures/07.png)
 
-An evaluator can use this pair to distinguish an incorrect anchor from an incorrect pitch. A policy that checks the first center against a second dimension before copying a row could be evaluated against these trajectories. No policy was trained here.
+The submitted coordinates tell us where the error spread. They cannot tell us whether the model missed the lower dimension, misread the arrows or made an arithmetic error.
 
-## Trial evidence
+## Across five designs
 
-Each trial links to its input, final render, absolute overlay and detail view. Coordinates are millimetres from the lower-left envelope. Errors below are measured from submitted entities. They do not establish how the model read the image.
+We tested five parts this way. Each pair shared one reference DXF. The drawings differed only in the values and dimension marks locating the first square.
+
+Two sessions ended in infrastructure failures. We kept those records and reran the affected slots with approval. The [original protocol](../datumbench/EXPERIMENT.md) ruled out replacements, so the planned series remains incomplete. The results below describe the ten scored submissions, including the retries.
+
+![Outcomes by part and reference point](figures/pairs.png)
+
+| Measure | Edge | Hole | Hole minus edge |
+|---|---:|---:|---:|
+| Strict passes | 2/5 | 2/5 | 0 percentage points |
+| Invalid parts | 1/5 | 2/5 | +20 points |
+| Mean scored square-center recall | 77.69% | 40.00% | −37.69 points |
+| Mean raw center recall, exploratory | 97.69% | 40.00% | −57.69 points |
+
+Fork passed only with edge dimensions. Comb passed only with hole dimensions. Pendant passed both ways. Saddle and Yoke failed both ways. With five pairs and a single scored attempt per drawing, we cannot tell whether these differences would recur. For scale, the Wilson 95% interval for either pass rate is roughly 12% to 77%.
+
+### Why there are two center scores
+
+For each drawing we counted the expected square centers that had a unique match within 0.05 mm. We then averaged the five fractions in each condition. The planned score gives invalid parts zero credit. That masks the difference between the two Saddle attempts.
+
+For a second, exploratory calculation we counted centers even when openings intersected. Only Saddle’s edge score changed, from 0/23 to 23/23. The two measures answer different questions. A designer checking whether the part is usable needs the strict result. Someone debugging the agent also needs to know which features landed in the right place.
+
+## All ten submissions
+
+Follow a trial number to compare the drawing, submitted part and overlay. All distances are in millimetres.
 
 | Trial | Drawing | Reward | Scored centers | Difference from reference |
 |---|---|---:|---:|---|
@@ -45,20 +64,7 @@ Each trial links to its input, final render, absolute overlay and detail view. C
 
 Three failures used the mounting-row spacing as the upper Y coordinate, two shifted only the square grid, and one changed individual pitches. For trial 10 the expected pitches were 23, 25, 24.5, 22, 25. The submitted sequence was 23, 24.5, 22, 25, 26.5. All six failed parts preserved their outer profiles and square sizes. Correcting only the listed offsets on temporary copies yielded six strict passes. Original scores stand.
 
-## Results and uncertainty
-
-| Measure | Edge | Hole | Hole minus edge |
-|---|---:|---:|---:|
-| Strict passes | 2/5 | 2/5 | 0 percentage points |
-| Invalid parts | 1/5 | 2/5 | +20 points |
-| Mean scored square-center recall | 77.69% | 40.00% | −37.69 points |
-| Mean raw center recall, exploratory | 97.69% | 40.00% | −57.69 points |
-
-Each part has equal weight. A center matches once within 0.05 mm Euclidean distance, independently of size. Invalid or truncated parts receive zero scored recall. The exploratory row instead counts the rectangle centers in the DXF before the validity check. Only trial 2 changes. Fork and Yoke account for the entire scored recall gap.
-
-The Wilson 95% interval for 2/5 is about 12–77% in either condition, an illustration of small-sample uncertainty. These five reviewed designs were selected during development. They are paired observations with one scored attempt per image. They cannot establish a population effect, run-to-run variance or a ranking of models. Changing the reference also changes the local dimension marks.
-
-### Geometry and resource use
+## Geometry and run costs
 
 For the seven valid parts, units, absolute origin, envelope size and outer profile all passed. Each passing submission had opening precision and recall of 100% and zero center displacement. The other valid submissions had equal numbers of missing and extra openings, so precision equaled recall.
 
@@ -72,16 +78,16 @@ Displacement uses the nearest submitted center of the same class for each expect
 
 The ten scored sessions used **31 replies, 560 operations, 10 renders, 1,174,633 reported tokens and 1,348.32 session seconds** summed from rounded rows. No malformed replies or rejected operations occurred. These totals exclude the two interrupted attempts. Timing and usage come from the original records and cannot be measured by offline replay.
 
-## Method
+## How we ran the study
 
-Each pair uses one DXF and two 4680 × 2880 PNGs. A seeded shuffle placed partners five slots apart and alternated conditions. Each image started a new session with Hydrogen High over agy 1.6.1 ACP. The agent received an inline PNG and structured CAD operations, with external file, shell, URL and MCP access denied. Application-level controls do not guarantee OS isolation or reveal provider-side resizing.
+Each session started with a 4680 × 2880 PNG and an empty CAD document. We used agy 1.6.1 over ACP with Hydrogen High. The agent could draw, edit, inspect and render the document. We denied file, shell, URL and MCP requests at the application level. We could verify the PNG sent to the provider, but not how the provider resized it.
 
-The agent could modify and render a persistent document for up to 60 replies, 300 attempted operations and 32 operations per batch. Only explicit submission earned credit. The [grader](../datumbench/development.py) checked millimetres, closed topology, origin, envelope, profile, arcs and one-to-one opening matches. It normalized only the reference. Tolerance was 0.05 mm inclusive with 1e-9 mm numerical slack. Curve approximation and sampling can affect boundary cases.
+We shuffled the designs once, alternated conditions and separated each pair by five slots. Each session allowed 60 replies and 300 operations in batches of up to 32. Only an explicit submission could earn a reward.
 
-**Checks.** A separate [manual transcription test](../tests/test_panels.py) reconstructed all ten sheets through public actions. The six failed PNGs matched the recorded requests byte for byte. Inspection found no discrepancy with reference geometry. On a separate 46-case Fluxpad regression matrix, the strict grader accepted 12/12 valid cases and rejected 34/34 defects. The comparison approximation accepted six defects and rejected four valid cases. These development tests do not estimate unseen error rates.
+The [grader](../datumbench/development.py) moves the reference origin to the lower-left corner and leaves the submission where the agent drew it. It checks units, closed contours, profile, arcs and every opening. The tolerance is 0.05 mm inclusive, with 1e-9 mm of numerical slack. The grader approximates curves with line segments, which can affect borderline cases.
 
-**Prior work.** [TechDraw AI](https://techdrawai.com/blog/connect-gemini-4-argon-to-autocad) reported one successful Hydrogen reconstruction in three attempts on a Fluxpad plate. Our [separate pilot](../docs/pilot.md) likewise scored 1/3 under an approximate comparison rule and 0/3 under strict grading. The published setup used default API thinking and AutoCAD-style tools. This environment uses High effort, explicit JSON actions, document renders and its own budgets and verifier. The pilot and controlled study answer different questions.
+We [reconstructed all ten sheets](../docs/DEVELOPMENT.md) from their visible dimensions. For each failure we also compared the PNG in the recorded request with the original and checked the dimensions against the DXF. We found no mismatch. The [Fluxpad regression tests](../docs/pilot.md) cover 46 additional cases on a separate design.
 
 ## Reproduce
 
-Follow the [root instructions](../README.md#replay-all-ten-submissions). The [action files](actions) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The private audit also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.
+Follow the [root instructions](../README.md#replay-the-ten-submissions). The [action files](actions) contain one JSON action or batch per reply. Replay checks the [frozen inputs and sources](../datumbench/protocol-controlled-v1.json), entity checksums, terminal state, operation counts and scores. The private audit also checked original ACP requests, responses and saved DXFs. Provider records and account data are excluded from this release.
