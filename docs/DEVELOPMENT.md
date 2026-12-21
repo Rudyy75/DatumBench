@@ -1,6 +1,6 @@
 # Switch panel development audit
 
-This pair stays in development. Reproduce with `.venv/Scripts/python -m pytest -q test_grade.py test_development.py test_plate_pair.py`. Use `.venv/Scripts/python plate_pair.py --dest tasks/review_copy` with a fresh destination to inspect the sheets. Each public directory contains only drawing.png.
+This pair stays in development. Reproduce with `.venv/Scripts/python -m pytest -q tests/test_grade.py tests/test_development.py tests/test_plate_pair.py`. Use `.venv/Scripts/python datumbench/plate_pair.py --dest tasks/review_copy` with a fresh destination to inspect the sheets. Each public directory contains only drawing.png.
 
 ## Reading the two public PNGs
 
@@ -31,9 +31,9 @@ The scorer inherits 0.0002 mm curve flattening and eight-place endpoint rounding
 
 ## Five asymmetric pairs
 
-Run `.venv/Scripts/python panels.py` once from the repository root to generate tasks/panels_marked. Use --dest with a fresh directory for another copy. Each part has one private reference and two public PNGs in separate task folders. A uses the left and top envelope. B uses the top-left mounting hole center. Both dimensions locate the first square center of the top row. Subsequent shifts are relative to the previous row's first center.
+Run `.venv/Scripts/python datumbench/panels.py` once from the repository root to generate tasks/panels_marked. Use --dest with a fresh directory for another copy. Each part has one private reference and two public PNGs in separate task folders. A uses the left and top envelope. B uses the top-left mounting hole center. Both dimensions locate the first square center of the top row. Subsequent shifts are relative to the previous row's first center.
 
-Run `.venv/Scripts/python test_panels.py` to verify the existing default files or `.venv/Scripts/python -m pytest -q test_panels.py` to regenerate and check all ten in temporary storage. The checks use manual readings pinned to PNG hashes, independently solved outline vertices and arcs, and public rectangle, line, arc and circle actions. The private reference is used for scoring and exact entity comparison. This is an implementer review with a separate construction, not a blinded study or an OCR test.
+Run `.venv/Scripts/python -m pytest -q tests/test_panels.py` to regenerate and check all ten in temporary storage. The checks use manual readings pinned to PNG hashes, independently solved outline vertices and arcs, and public rectangle, line, arc and circle actions. The private reference is used for scoring and exact entity comparison. This is an implementer review with a separate construction, not a blinded study or an OCR test.
 
 | Part | Squares | Holes | Primitive matches per sheet | Operations including submit | Minimum gap between contours (mm) |
 |---|---:|---:|---:|---:|---:|

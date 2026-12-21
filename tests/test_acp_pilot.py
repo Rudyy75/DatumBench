@@ -1,7 +1,6 @@
 """Exercise the real ACP adapter over in-memory streams. No provider process."""
 import io
 import json
-from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -41,14 +40,14 @@ def fake(messages):
 
 
 @pytest.fixture
-def task(tmp_path):
+def task(tmp_path, fluxpad):
     folder = tmp_path / "fixture"
-    drawing = Path("assets/fluxpad/302_PLATE.PDF")
+    drawing = fluxpad.with_suffix(".PDF")
     prepare(drawing, drawing.with_suffix(".DXF"), folder)
     return folder
 
 
-def test_full_trial_and_replay(task, tmp_path, monkeypatch):
+def test_full_trial_and_replay(task, tmp_path, monkeypatch, scripted_cli):
     monkeypatch.setattr(pilot, "TASK", task)
     monkeypatch.setattr(pilot, "ROOT", tmp_path / "runs")
     monkeypatch.setattr(pilot, "FREEZE", tmp_path / "freeze.json")

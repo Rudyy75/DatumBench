@@ -10,8 +10,8 @@ from prepare import digest, prepare
 
 
 @pytest.fixture(scope="module")
-def task(tmp_path_factory):
-    source = Path("assets/fluxpad/302_PLATE")
+def task(tmp_path_factory, fluxpad):
+    source = fluxpad
     folder = tmp_path_factory.mktemp("episodes") / "plate"
     prepare(source.with_suffix(".PDF"), source.with_suffix(".DXF"), folder)
     return folder
@@ -123,7 +123,7 @@ def test_mcp_round_trip(task, tmp_path):
     messages = [json.dumps(dict(jsonrpc="2.0", id=i, method=m, params=p))
                 for i, (m, p) in enumerate(commands)]
     messages.insert(4, '{"jsonrpc":"2.0","id":1,"method":"tools/call","method":"initialize"}')
-    proc = subprocess.run([sys.executable, str(Path(__file__).with_name("cad_stdio.py")), task, run, "--plate"],
+    proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "datumbench/cad_stdio.py"), task, run, "--plate"],
                           input="\n".join(messages)+"\n", text=True, capture_output=True,
                           check=True, timeout=60, cwd=tmp_path)
     replies = [json.loads(line) for line in proc.stdout.splitlines()]

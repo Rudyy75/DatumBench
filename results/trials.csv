@@ -1,0 +1,11 @@
+trial,task,reward,hits,expected,turns,operations,renders,rejected,malformed,session_seconds,tokens
+1,fork/hole,0,0,21,3,52,1,0,0,122.82,132819
+2,saddle/edge,0,0,23,3,54,1,0,0,327.09,124971
+3,pendant/hole,1,19,19,3,53,1,0,0,68.49,93621
+4,comb/edge,0,22,22,3,57,1,0,0,260.66,138557
+5,yoke/hole,0,0,26,3,63,1,0,0,88.03,109978
+6,fork/edge,1,21,21,3,53,1,0,0,71.51,95507
+7,saddle/hole,0,0,23,3,54,1,0,0,146.14,111366
+8,pendant/edge,1,19,19,3,53,1,0,0,65.54,93357
+9,comb/hole,1,22,22,3,57,1,0,0,91.11,111727
+10,yoke/edge,0,23,26,4,64,1,0,0,106.93,162730

@@ -1,3 +1,22 @@
+# Release review
+
+Scope covers the move into `datumbench/`, test fixtures, public replay, figures and published evidence. The earlier implementation review follows for context.
+
+| Severity | Finding | Resolution |
+|---|---|---|
+| Blocker | None outstanding | All original frozen modules, protocol files and dependency pins moved unchanged. |
+| High | The original report command stops at the excluded third attempt. Raw sessions also contain private identifiers. | Publish only CAD action batches, scores, checksums and selected metrics. Use the offline replay for the ten scored submissions. Keep the original attempts separate. |
+| High | Moving files can invalidate source hashing and subprocess paths. | Keep frozen modules together, run historical audits from their directory and resolve test executables from the repository. Recheck the original freeze and all ten private replays. |
+| Medium | Reversed DXF endpoints falsely appeared as errors in the first overlays. | Compare geometry in absolute coordinates and fail figure generation on disagreement with the trial outcome. Figures are diagnostic. The strict grader remains authoritative. |
+| Medium | The historical pilot requires external drawings. | Skip only fixture-dependent tests in a checkout without the asset folder. Run the full suite separately with the original pair. |
+| Low | Exact rendering hashes can change between platforms. | Document the tested interpreter, platform and pinned packages. Report drift instead of relaxing the check. |
+
+**APPROVED** for offline sharing. The public workflow checks reproducibility of geometry and rewards. It cannot authenticate provider telemetry. No live runner was launched for this review.
+
+---
+
+## Earlier implementation review
+
 What this repo does: DatumBench turns a drawing into a sequence of CAD actions and compares the saved DXF with a private reference. This audit assumes one Windows operator, one local process per attempt, at most 60 replies and 300 operations per session, with ten sessions run sequentially.
 
 # Controlled-study code review

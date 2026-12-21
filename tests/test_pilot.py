@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 import subprocess
 from uuid import uuid4
 
@@ -17,9 +16,9 @@ def init(work, cid):
         model=MODEL, cwd=str(work), permission_mode="request-review"))
 
 
-def test_isolated_pilot(tmp_path):
+def test_isolated_pilot(tmp_path, fluxpad, scripted_cli):
     task = tmp_path / "task"
-    src = Path("assets/fluxpad/302_PLATE")
+    src = fluxpad
     prepare(src.with_suffix(".PDF"), src.with_suffix(".DXF"), task)
     public, reference, _ = load_task(task)
     run = tmp_path / "isolated"

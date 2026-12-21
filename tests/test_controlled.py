@@ -13,7 +13,7 @@ from test_panels import REVIEWED, reconstruct
 
 
 @pytest.fixture
-def sandbox(tmp_path, monkeypatch, panels):
+def sandbox(tmp_path, monkeypatch, panels, scripted_cli):
     monkeypatch.setattr(study, "ROOT", tmp_path / "runs")
     monkeypatch.setattr(study, "FREEZE", tmp_path / "freeze.json")
     monkeypatch.setattr(study, "TASKS", panels)

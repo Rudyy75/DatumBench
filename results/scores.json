@@ -1,0 +1,321 @@
+{
+  "1": {
+    "squares": {
+      "expected": 21,
+      "found": 21,
+      "hits": 0,
+      "recall": 0.0
+    },
+    "strict": {
+      "area_difference_mm2": 1248.0,
+      "cutouts": {
+        "extra": 21,
+        "missing": 21,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "defects": [
+        "missing or incorrect openings",
+        "extra or incorrect openings"
+      ],
+      "extra": 21,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 2.0,
+      "mean_displacement_mm": 1.5,
+      "missing": 21,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": false,
+      "precision": 0.25,
+      "progress": 0.525,
+      "recall": 0.25,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "d6f3edba1db6da4ec29da7082b1774cba6c7a8a311b52a4d9ec99ad0e54e0bef"
+  },
+  "2": {
+    "squares": {
+      "expected": 23,
+      "found": 0,
+      "hits": 0,
+      "recall": 0.0
+    },
+    "strict": {
+      "defects": [
+        "invalid CAD"
+      ],
+      "detail": "Expected one part with disjoint openings",
+      "pass": false,
+      "progress": 0.0
+    },
+    "geometry_sha256": "2eb493da6141f7ab817a3f2c44fb39c93a407db41a9feab54e5a9da2c5ee60bb"
+  },
+  "3": {
+    "squares": {
+      "expected": 19,
+      "found": 19,
+      "hits": 19,
+      "recall": 1.0
+    },
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "81f36c8742e603449c139456d2c710085fde883122355b29594cac5aaa049c4a"
+  },
+  "4": {
+    "squares": {
+      "expected": 22,
+      "found": 22,
+      "hits": 22,
+      "recall": 1.0
+    },
+    "strict": {
+      "area_difference_mm2": 190.04799775162456,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [
+        "missing or incorrect openings",
+        "extra or incorrect openings"
+      ],
+      "extra": 4,
+      "holes": {
+        "extra": 4,
+        "missing": 4,
+        "precision": 0.42857142857142855,
+        "recall": 0.42857142857142855
+      },
+      "max_displacement_mm": 11.0,
+      "mean_displacement_mm": 1.5172413793103448,
+      "missing": 4,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": false,
+      "precision": 0.8620689655172413,
+      "progress": 0.8310344827586207,
+      "recall": 0.8620689655172413,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "bc5fd18d2c47a252ca7e4f759575ef361333eae70edc44a364f58c2bc60e0599"
+  },
+  "5": {
+    "squares": {
+      "expected": 26,
+      "found": 0,
+      "hits": 0,
+      "recall": 0.0
+    },
+    "strict": {
+      "defects": [
+        "invalid CAD"
+      ],
+      "detail": "Expected one part with disjoint openings",
+      "pass": false,
+      "progress": 0.0
+    },
+    "geometry_sha256": "bf0618634e5f851e9821149917fffdd91de9f2f7300841a9fb7f0e68e4bac9ea"
+  },
+  "6": {
+    "squares": {
+      "expected": 21,
+      "found": 21,
+      "hits": 21,
+      "recall": 1.0
+    },
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "a25eb08508bdd430bbb14989e71e96587fd1ca8e5fe694a5f18fa1aa79f7ecbb"
+  },
+  "7": {
+    "squares": {
+      "expected": 23,
+      "found": 0,
+      "hits": 0,
+      "recall": 0.0
+    },
+    "strict": {
+      "defects": [
+        "invalid CAD"
+      ],
+      "detail": "Expected one part with disjoint openings",
+      "pass": false,
+      "progress": 0.0
+    },
+    "geometry_sha256": "0328bf0966ccbe72f39d0b55db59cb3697811d4bc2c8985eba9763a49dad592a"
+  },
+  "8": {
+    "squares": {
+      "expected": 19,
+      "found": 19,
+      "hits": 19,
+      "recall": 1.0
+    },
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "65041ca47641d6927d969e2052813bcd71e8ef315eeecf77d4e774bb65435949"
+  },
+  "9": {
+    "squares": {
+      "expected": 22,
+      "found": 22,
+      "hits": 22,
+      "recall": 1.0
+    },
+    "strict": {
+      "area_difference_mm2": 0.0,
+      "cutouts": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "defects": [],
+      "extra": 0,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 0.0,
+      "mean_displacement_mm": 0.0,
+      "missing": 0,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": true,
+      "precision": 1.0,
+      "progress": 1.0,
+      "recall": 1.0,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "6b763fd7fee168747d93de6c185d88c2e7d307b5865c848d92a71aedc70b4cec"
+  },
+  "10": {
+    "squares": {
+      "expected": 26,
+      "found": 26,
+      "hits": 23,
+      "recall": 0.8846153846153846
+    },
+    "strict": {
+      "area_difference_mm2": 120.0,
+      "cutouts": {
+        "extra": 3,
+        "missing": 3,
+        "precision": 0.8846153846153846,
+        "recall": 0.8846153846153846
+      },
+      "defects": [
+        "missing or incorrect openings",
+        "extra or incorrect openings"
+      ],
+      "extra": 3,
+      "holes": {
+        "extra": 0,
+        "missing": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "max_displacement_mm": 3.0,
+      "mean_displacement_mm": 0.14705882352941177,
+      "missing": 3,
+      "origin_mm": 0.0,
+      "outer_error_mm": 0.0,
+      "pass": false,
+      "precision": 0.9117647058823529,
+      "progress": 0.8558823529411765,
+      "recall": 0.9117647058823529,
+      "size_error_mm": 0.0,
+      "units": 4
+    },
+    "geometry_sha256": "4d79e8a66c759eb6a1f36f4227983070243e1d83355e9fede0845abd4204efad"
+  }
+}

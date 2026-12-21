@@ -13,8 +13,8 @@ from PIL import Image, ImageColor
 from prepare import contours, prepare, load_task
 
 
-def test_fluxpad(tmp_path):
-    source = Path("assets/fluxpad/302_PLATE")
+def test_fluxpad(tmp_path, fluxpad):
+    source = fluxpad
     ref = source.with_suffix(".DXF")
     task = tmp_path / "plate"
     data = prepare(source.with_suffix(".PDF"), ref, task)
@@ -70,7 +70,7 @@ def color(block):
 
 def test_smoke(tmp_path):
     events = tmp_path / "events.jsonl"
-    with subprocess.Popen([sys.executable, str(Path(__file__).with_name("smoke.py"))],
+    with subprocess.Popen([sys.executable, str(Path(__file__).resolve().parents[1] / "datumbench/smoke.py")],
                           cwd=tmp_path, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True) as proc:
         def rpc(method, **params):

@@ -1,12 +1,11 @@
 import pytest
 from environment import Environment
 from prepare import prepare, contours
-from pathlib import Path
 
 
 @pytest.fixture
-def task(tmp_path):
-    src = Path("assets/fluxpad/302_PLATE")
+def task(tmp_path, fluxpad):
+    src = fluxpad
     dest = tmp_path / "plate"
     prepare(src.with_suffix(".PDF"), src.with_suffix(".DXF"), dest)
     return dest

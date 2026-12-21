@@ -1,15 +1,12 @@
 """Synthetic mutations only, never model observations."""
-from pathlib import Path
 import ezdxf
 import pytest
 import development
 from grade import grade, published_plate, match
 
-REF = Path("assets/fluxpad/302_PLATE.DXF")
 
-
-def fixture():
-    doc = ezdxf.readfile(REF)
+def fixture(ref):
+    doc = ezdxf.readfile(ref)
     for e in doc.modelspace():
         e.translate(45, 24.5, 0)
     return doc
@@ -33,8 +30,9 @@ def fixture():
     ("chamfer", False, True), ("wrong_sweep", False, True),
     ("reverse", True, True), ("unsubmitted", False, False)])
 @pytest.mark.parametrize("scorer", [grade, development.grade], ids=["pilot", "development"])
-def test_matrix(tmp_path, defect, strict, comparison, scorer):
-    doc = fixture()
+def test_matrix(tmp_path, defect, strict, comparison, scorer, fluxpad):
+    ref = fluxpad.with_suffix(".DXF")
+    doc = fixture(ref)
     space = doc.modelspace()
     line = space[0]
     hole = space.query("CIRCLE")[0]
@@ -133,10 +131,10 @@ def test_matrix(tmp_path, defect, strict, comparison, scorer):
         doc.saveas(path)
     if defect == "corrupt":
         path.write_bytes(b"not dxf")
-    score = scorer(REF, path)
+    score = scorer(ref, path)
     assert score["pass"] == strict, score
     assert 0 <= score["progress"] <= 1 and (score["progress"] == 1) == strict
-    assert published_plate(REF, path) == comparison
+    assert published_plate(ref, path) == comparison
 
 
 def test_unique_matching():
@@ -156,9 +154,10 @@ def test_same_vertices_different_profile(tmp_path):
 
 
 @pytest.mark.parametrize("invalid", [b"", b"0\nSECTION\n2\nENTITIES\n0\nLINE\n10\nnan\n", b"\xff\x00"])
-def test_malformed(tmp_path, invalid):
+def test_malformed(tmp_path, invalid, fluxpad):
     path = tmp_path / "broken.dxf"
+    ref = fluxpad.with_suffix(".DXF")
     path.write_bytes(invalid)
-    assert not grade(REF, path)["pass"]
-    assert not development.grade(REF, path)["pass"]
-    assert not published_plate(REF, path)
+    assert not grade(ref, path)["pass"]
+    assert not development.grade(ref, path)["pass"]
+    assert not published_plate(ref, path)
