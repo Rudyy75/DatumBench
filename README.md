@@ -116,3 +116,23 @@ Recreate the frozen task once if tasks/fluxpad_offline is absent, then verify th
 The adapter uses one new isolated profile and ACP session per trial. It attaches the public drawing and requested renders as inline PNGs and accepts JSON actions. File, terminal, URL and MCP permissions are denied. The CAD environment, reference and both graders remain in the evaluator process. The terminal sandbox and application controls do not establish OS isolation for the entire CLI. Model and effort are verified from session configuration. Usage totals sum one provider usage record per prompt, including the provider's reported totalTokens without adding cached or thinking counters again.
 
 The live launcher requires separate approval and an explicit trial number. It never advances to another trial automatically. Evidence goes under runs/hydrogen-acp-v2. Once a trial exists, `acp_pilot.py --audit 1` checks its hashes, raw messages, attachments, actions, usage and independent CAD replay offline. Protocol drift, previous incomplete trials and session reuse block further collection. File hashes detect changes but are not signatures.
+## Controlled datum study v1
+
+The [study plan](EXPERIMENT.md) compares two dimension references on five reviewed parts. [The review](walkthrough.md) covers the cleanup and remaining limits. The [controlled freeze](protocol-controlled-v1.json) stands separately from the three Fluxpad trials. Keep both files unchanged. This set has been reviewed in development. Treat it as five pairs.
+
+For a fresh checkout with the pinned Windows environment and the matching agy executable on PATH, generate the inputs once if tasks/controlled_v1 is absent. The generator refuses to overwrite a destination. These commands do not start agy.
+
+    .venv/Scripts/python panels.py --dest tasks/controlled_v1
+    .venv/Scripts/python controlled.py
+    .venv/Scripts/python -m pytest -q
+
+On the prepared workstation skip generation. The default command verifies the freeze and prints the run order. The test suite uses temporary folders and scripted ACP streams. The controlled checks include all ten reviewed drawings, exact CAD reconstruction, signed paired differences, a shifted square, truncation, unavailable image, session reuse, changed evidence and quota failures. In-memory usage values exercise accounting only.
+
+Collection requires explicit approval. The controlled runner accepts one numbered slot with the live flag. Never use that flag for a readiness check. Inspect the first session before proceeding. An interruption or exclusion leaves its directory in runs/controlled_v1 and blocks later slots. Preserve the directory and investigate. There are no retries or automatic replacements.
+
+After collection, audit any completed slot by number. The report requires all ten slots and replays each one. Both commands work offline. Keep all run evidence private. It contains provider messages, session IDs, local paths and quota records.
+
+    .venv/Scripts/python controlled.py --audit 1
+    .venv/Scripts/python controlled.py --report
+
+Use session_seconds for elapsed session costs. The broader seconds field includes setup and verification. Reported totals include provider accounting as returned. The after-prompt token limit cannot stop in-flight generation. Positive account balance is required at launch and does not guarantee capacity for a whole attempt.

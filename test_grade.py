@@ -2,6 +2,7 @@
 from pathlib import Path
 import ezdxf
 import pytest
+import development
 from grade import grade, published_plate, match
 
 REF = Path("assets/fluxpad/302_PLATE.DXF")
@@ -31,7 +32,8 @@ def fixture():
     ("nested", False, False), ("unsupported", False, False), ("nonplanar", False, False),
     ("chamfer", False, True), ("wrong_sweep", False, True),
     ("reverse", True, True), ("unsubmitted", False, False)])
-def test_matrix(tmp_path, defect, strict, comparison):
+@pytest.mark.parametrize("scorer", [grade, development.grade], ids=["pilot", "development"])
+def test_matrix(tmp_path, defect, strict, comparison, scorer):
     doc = fixture()
     space = doc.modelspace()
     line = space[0]
@@ -131,7 +133,7 @@ def test_matrix(tmp_path, defect, strict, comparison):
         doc.saveas(path)
     if defect == "corrupt":
         path.write_bytes(b"not dxf")
-    score = grade(REF, path)
+    score = scorer(REF, path)
     assert score["pass"] == strict, score
     assert 0 <= score["progress"] <= 1 and (score["progress"] == 1) == strict
     assert published_plate(REF, path) == comparison
@@ -158,4 +160,5 @@ def test_malformed(tmp_path, invalid):
     path = tmp_path / "broken.dxf"
     path.write_bytes(invalid)
     assert not grade(REF, path)["pass"]
+    assert not development.grade(REF, path)["pass"]
     assert not published_plate(REF, path)
